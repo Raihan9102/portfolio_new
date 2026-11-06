@@ -18,7 +18,6 @@ export default defineConfig({
         "coverage/",
         "src/main.jsx",
         "src/setupTests.js",
-        "src/components/BackgroundBlobs.jsx",
         "**/*.test.{js,jsx}",
       ],
     },

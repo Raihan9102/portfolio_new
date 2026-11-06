@@ -1,185 +1,104 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 
 const Skills = () => {
   const { t } = useLanguage();
   const sk = t.skills;
-  const [hoveredSkill, setHoveredSkill] = useState(null);
+  const [selectedKey, setSelectedKey] = useState("0-0");
 
-  const skillClusters = [
-    {
-      category: "Deep Learning, Computer Vision & AI",
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-        </svg>
-      ),
-      description: "PyTorch, YOLO object detection, Multi-Object Tracking, Explainable AI & audio AI",
-      skills: [
-        { name: "Deep Learning & AI", level: "Intermediate", desc: "Neural network architectures, multi-branch models & cross-validation" },
-        { name: "PyTorch (FP16)", level: "Intermediate", desc: "Deep neural networks (CNN, BiLSTM-MHA) & half-precision optimized inference" },
-        { name: "Computer Vision", level: "Advanced", desc: "Object detection, spatial feature extraction, tracking & edge vision deployment" },
-        { name: "YOLOv8 / YOLOv8n", level: "Advanced", desc: "Anchor-free object detection, custom dataset fine-tuning & transfer learning" },
-        { name: "ByteTrack (MOT)", level: "Advanced", desc: "Multi-Object Tracking, two-stage association & spatio-temporal tracking" },
-        { name: "Explainable AI (SHAP)", level: "Intermediate", desc: "GradientExplainer attribution & clinical transparency on CNN layers" },
-        { name: "Wav2Vec 2.0 & Audio AI", level: "Intermediate", desc: "Self-supervised audio embeddings, Mel-Spectrograms & MFCC feature fusion" },
-        { name: "OpenCV & Picamera2", level: "Intermediate", desc: "Threaded video acquisition, frame processing, ROI & centroid calculation" },
-      ],
-    },
-    {
-      category: "DevOps & Cloud Infrastructure",
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-        </svg>
-      ),
-      description: "CI/CD pipelines, containerization, static code analysis & system observability",
-      skills: [
-        { name: "Docker & Docker Compose", level: "Intermediate", desc: "Multi-stage Dockerfiles, container lifecycle, networking, volumes & orchestration" },
-        { name: "Jenkins (CI/CD)", level: "Intermediate", desc: "Declarative pipelines, automated unit testing, SCM triggers & delivery gates" },
-        { name: "SonarQube", level: "Intermediate", desc: "Automated static analysis, code coverage, security hotspots & quality gate thresholds" },
-        { name: "Prometheus", level: "Intermediate", desc: "Time-series system monitoring, service metrics scraping & alerting targets" },
-        { name: "Grafana", level: "Intermediate", desc: "Real-time metrics visualization, customized dashboard analytics & telemetry monitoring" },
-        { name: "Git & GitHub", level: "Advanced", desc: "Source code management, branching workflows, pull requests & conflict resolution" },
-        { name: "Linux & Bash Scripting", level: "Intermediate", desc: "Ubuntu server administration, shell automation, SSH tunneling & process control" },
-      ],
-    },
-    {
-      category: "IoT Development & Sensor Integration",
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-        </svg>
-      ),
-      description: "Microcontrollers, multi-sensor hardware integration, and IoT cloud platforms",
-      skills: [
-        { name: "ESP32", level: "Intermediate", desc: "WiFi-enabled IoT SoC, dual-core firmware programming & cloud telemetry" },
-        { name: "Arduino", level: "Intermediate", desc: "Rapid prototyping, GPIO peripheral control, and serial communication" },
-        { name: "Sensor Integration", level: "Intermediate", desc: "Ultrasonic distance sensors, Tilt balance sensors & Buzzer alarm systems" },
-        { name: "Blynk.io Platform", level: "Intermediate", desc: "Remote mobile/web telemetry dashboards and device control" },
-        { name: "C / C++", level: "Intermediate", desc: "Embedded firmware logic, memory management, and microcontroller code" },
-        { name: "Raspberry Pi 5", level: "Advanced", desc: "Edge AI computing, GPIO/MIPI camera interface & edge model deployment" },
-      ],
-    },
-    {
-      category: "Front-End & Mobile App Development",
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-        </svg>
-      ),
-      description: "Responsive web platforms, UI engineering, and cross-platform mobile apps",
-      skills: [
-        { name: "Next.js & React 19", level: "Intermediate", desc: "App Router, SSR, Server Components, API routes & production builds" },
-        { name: "TypeScript & JavaScript", level: "Intermediate", desc: "Type-safe development, async workflows, DOM APIs & REST consumption" },
-        { name: "Tailwind CSS", level: "Intermediate", desc: "Utility-first modern styling, responsive layouts & custom design systems" },
-        { name: "HTML5 & CSS3", level: "Intermediate", desc: "Semantic markup, modern responsive styling & micro-animations" },
-        { name: "Flutter & Dart", level: "Intermediate", desc: "Cross-platform mobile app development (Detectra monitoring app)" },
-        { name: "Python", level: "Intermediate", desc: "Data processing, machine learning modeling, PyTorch & Flask scripting" },
-      ],
-    },
-    {
-      category: "Networking, Data Analytics & Databases",
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-        </svg>
-      ),
-      description: "Network configuration, business analytics dashboards, databases & dev tools",
-      skills: [
-        { name: "Supabase & PostgreSQL", level: "Intermediate", desc: "Relational database schema, Row Level Security (RLS) & Auth" },
-        { name: "Firebase Realtime DB", level: "Intermediate", desc: "Serverless NoSQL real-time cloud data synchronization & auth" },
-        { name: "Google Looker Studio", level: "Intermediate", desc: "Dynamic interactive dashboards, budget oversight & executive analytics" },
-        { name: "AppSheet", level: "Intermediate", desc: "No-code business process automation and data collection applications" },
-        { name: "MySQL / SQL", level: "Basic / Familiar", desc: "Relational database querying, schema structuring & data management" },
-        { name: "Cisco Packet Tracer", level: "Basic / Familiar", desc: "Basic network topology configuration, IP routing & network simulation" },
-      ],
-    },
-  ];
+  const clusters = sk.clusters;
+  const [activeClusterIdx, activeSkillIdx] = selectedKey.split("-").map(Number);
+  const activeCluster = clusters[activeClusterIdx] || clusters[0];
+  const activeSkill =
+    activeCluster?.skills[activeSkillIdx] || clusters[0].skills[0];
 
   return (
-    <section id="skills" className="relative py-20 px-4 sm:px-6 bg-[#f8fafc]">
+    <section
+      id="skills"
+      className="py-14 sm:py-20 px-4 sm:px-6 bg-slate-50 dark:bg-[#0b1120] border-b border-slate-200 dark:border-slate-800"
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-mono text-blue-700 font-semibold mb-3">
-            {sk.badge}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-8 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400 block mb-2">
+              {sk.index} / CAPABILITIES
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+              {sk.title}
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-            {sk.title} <span className="gradient-blue-text">{sk.titleSpan}</span>
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
+          <p className="text-slate-600 dark:text-slate-300 max-w-xl text-sm sm:text-base">
             {sk.subtitle}
           </p>
-        </motion.div>
+        </div>
 
-        {/* Skill Clusters Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {skillClusters.map((cluster, cIdx) => (
-            <motion.div
-              key={cIdx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: cIdx * 0.1 }}
-              className={`bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm glass-card-hover flex flex-col justify-between ${
-                cIdx === 4 ? "md:col-span-2" : ""
-              }`}
+        <div
+          aria-live="polite"
+          className="mb-8 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#111827] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-mono font-bold text-blue-700 dark:text-blue-400 uppercase">
+                {sk.activeLabel}:
+              </span>
+              <span className="text-base font-extrabold text-slate-900 dark:text-slate-50">
+                {activeSkill.name}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-xs font-mono font-semibold text-blue-800 dark:text-blue-300">
+                {activeSkill.level}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              {activeSkill.desc}
+            </p>
+          </div>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400 shrink-0">
+            {activeCluster.category}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {clusters.map((cluster, cIdx) => (
+            <div
+              key={cluster.category}
+              className="bg-white dark:bg-[#111827] rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col justify-between"
             >
               <div>
-                {/* Cluster Title */}
-                <div className="flex items-center gap-3 mb-2">
-                  <span className="text-blue-600">{cluster.icon}</span>
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">
                     {cluster.category}
                   </h3>
+                  <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                    04.{cIdx + 1}
+                  </span>
                 </div>
-                <p className="text-xs text-slate-500 mb-6 font-normal">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-5">
                   {cluster.description}
                 </p>
 
-                {/* Skills Tags */}
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   {cluster.skills.map((skill, sIdx) => {
-                    const isHovered = hoveredSkill === `${cIdx}-${sIdx}`;
+                    const key = `${cIdx}-${sIdx}`;
+                    const isSelected = selectedKey === key;
                     return (
-                      <div
-                        key={sIdx}
-                        className="relative"
-                        onMouseEnter={() => setHoveredSkill(`${cIdx}-${sIdx}`)}
-                        onMouseLeave={() => setHoveredSkill(null)}
+                      <button
+                        key={skill.name}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedKey(key)}
+                        className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors text-left ${
+                          isSelected
+                            ? "bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600"
+                            : "bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-blue-700 dark:hover:border-blue-400 hover:text-blue-700 dark:hover:text-blue-400"
+                        }`}
                       >
-                        <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 hover:bg-blue-50/70 transition-all cursor-pointer flex items-center gap-2">
-                          <span className="text-xs sm:text-sm font-bold text-slate-800 hover:text-blue-700">
-                            {skill.name}
-                          </span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                        </div>
-
-                        {/* Tooltip */}
-                        {isHovered && (
-                          <div className="absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 rounded-xl bg-slate-900 text-white shadow-xl text-center pointer-events-none">
-                            <p className="text-xs font-bold text-blue-300 mb-1">
-                              {skill.name} • <span className="text-slate-300 font-normal">{skill.level}</span>
-                            </p>
-                            <p className="text-[11px] text-slate-200 leading-tight">
-                              {skill.desc}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                        {skill.name}
+                      </button>
                     );
                   })}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

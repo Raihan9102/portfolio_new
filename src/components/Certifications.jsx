@@ -1,23 +1,13 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 
 const certTags = [
   ["DevOps", "CI/CD", "Docker", "Jenkins", "SonarQube", "Prometheus & Grafana"],
-  ["Deep Learning", "Neural Networks", "AI"],
-  ["Artificial Intelligence", "Machine Learning"],
-  ["Python", "Programming", "OOP"],
-  ["Data Science", "Statistics", "Data Analysis"],
-  ["SQL", "Relational Database", "MySQL"],
-];
-
-const certBadges = [
-  "IDN Certified",
-  "DeepLearning.AI",
-  "Dicoding Certified",
-  "Dicoding Certified",
-  "Dicoding Certified",
-  "Dicoding Certified",
+  ["Deep Learning", "Neural Networks", "Model Optimization"],
+  ["Machine Learning", "AI Systems"],
+  ["Python", "OOP", "Data Structures"],
+  ["Data Science", "Statistical Analysis"],
+  ["SQL", "Relational Schema"],
 ];
 
 const Certifications = () => {
@@ -26,79 +16,107 @@ const Certifications = () => {
 
   const certifications = c.list.map((cert, i) => ({
     ...cert,
-    badge: certBadges[i],
     tags: certTags[i] || [],
   }));
 
+  const featuredCerts = certifications.filter((item) => item.featured);
+  const foundationalCerts = certifications.filter((item) => !item.featured);
+
   return (
-    <section id="certifications" className="relative py-20 px-4 sm:px-6 bg-white border-y border-slate-200">
+    <section
+      id="certifications"
+      className="py-14 sm:py-20 px-4 sm:px-6 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800"
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-mono text-blue-700 font-semibold mb-3">
-            {c.badge}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400 block mb-2">
+              {c.index} / CREDENTIALS
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+              {c.title}
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-            {c.title} <span className="gradient-blue-text">{c.titleSpan}</span>
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
+          <p className="text-slate-600 dark:text-slate-300 max-w-xl text-sm sm:text-base">
             {c.subtitle}
           </p>
-        </motion.div>
+        </div>
 
-        {/* Certifications Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certifications.map((cert, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm glass-card-hover flex flex-col justify-between"
-            >
-              <div>
-                {/* Header row */}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <span className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
-                    {cert.badge}
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-500 font-medium">
+        <div className="mb-12">
+          <h3 className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">
+            {c.featuredLabel}
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {featuredCerts.map((cert) => (
+              <article
+                key={cert.title}
+                className="rounded-xl p-6 sm:p-7 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0b1120] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <span className="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-mono font-bold">
+                      {cert.issuer}
+                    </span>
+                    <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
+                      {c.issuedLabel}: {cert.issueDate}
+                    </span>
+                  </div>
+
+                  <h4 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 mb-2 leading-snug">
+                    {cert.title}
+                  </h4>
+
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-5">
+                    {cert.description}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+                  {cert.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-0.5 rounded bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300 font-medium"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">
+            {c.foundationalLabel}
+          </h3>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-slate-50/60 dark:bg-[#0b1120]">
+            {foundationalCerts.map((cert) => (
+              <div
+                key={cert.title}
+                className="p-5 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-center"
+              >
+                <div className="lg:col-span-5">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50">
+                    {cert.title}
+                  </h4>
+                  <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mt-0.5">
+                    {cert.issuer}
+                  </p>
+                </div>
+
+                <p className="lg:col-span-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {cert.description}
+                </p>
+
+                <div className="lg:col-span-2 lg:text-right">
+                  <span className="inline-block text-xs font-mono text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111827] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800">
                     {cert.validity}
                   </span>
                 </div>
-
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
-                  {cert.title}
-                </h3>
-                <p className="text-xs font-bold text-blue-600 mb-3">
-                  {cert.issuer}
-                </p>
-
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  {cert.description}
-                </p>
               </div>
-
-              {/* Footer tags */}
-              <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
-                {cert.tags.map((tag, tIdx) => (
-                  <span
-                    key={tIdx}
-                    className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600 font-medium"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

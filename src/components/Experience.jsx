@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 
 const Experience = () => {
@@ -7,59 +6,58 @@ const Experience = () => {
   const { t } = useLanguage();
   const exp = t.experience;
 
-  const workExperiences = exp.workList.map((item) => ({
-    ...item,
-    badgeColor: item.company.includes("HUMIC") ? "border-blue-200 text-blue-800 bg-blue-50" : "border-sky-200 text-sky-800 bg-sky-50",
-  }));
-
-  const orgExperiences = exp.orgList.map((item, idx) => ({
-    ...item,
-    badgeColor: idx === 0 ? "border-blue-200 text-blue-800 bg-blue-50" : "border-slate-200 text-slate-800 bg-slate-100",
-  }));
-
-  const currentList = activeTab === "work" ? workExperiences : orgExperiences;
+  const currentList = activeTab === "work" ? exp.workList : exp.orgList;
 
   return (
-    <section id="experience" className="relative py-20 px-4 sm:px-6 bg-[#f8fafc]">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-mono text-blue-700 font-semibold mb-3">
-            {exp.badge}
+    <section
+      id="experience"
+      className="py-14 sm:py-20 px-4 sm:px-6 bg-slate-50 dark:bg-[#0b1120] border-b border-slate-200 dark:border-slate-800"
+    >
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400 block mb-2">
+              {exp.index} / EXPERIENCE
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+              {exp.title}
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300 max-w-2xl mt-2 text-sm sm:text-base">
+              {exp.subtitle}
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-            {exp.title} <span className="gradient-blue-text">{exp.titleSpan}</span>
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
-            {exp.subtitle}
-          </p>
-        </motion.div>
 
-        {/* Tab Selector */}
-        <div className="flex justify-center mb-12">
-          <div className="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div
+            role="tablist"
+            aria-label={exp.title}
+            className="inline-flex p-1 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 self-start"
+          >
             <button
+              type="button"
+              role="tab"
+              id="tab-work"
+              aria-selected={activeTab === "work"}
+              aria-controls="panel-experience"
               onClick={() => setActiveTab("work")}
-              className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`min-h-[44px] px-5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
                 activeTab === "work"
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-                  : "text-slate-600 hover:text-blue-600"
+                  ? "bg-blue-700 dark:bg-blue-600 text-white"
+                  : "text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400"
               }`}
             >
               {exp.tabWork}
             </button>
             <button
+              type="button"
+              role="tab"
+              id="tab-org"
+              aria-selected={activeTab === "org"}
+              aria-controls="panel-experience"
               onClick={() => setActiveTab("org")}
-              className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`min-h-[44px] px-5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
                 activeTab === "org"
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-                  : "text-slate-600 hover:text-blue-600"
+                  ? "bg-blue-700 dark:bg-blue-600 text-white"
+                  : "text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400"
               }`}
             >
               {exp.tabOrg}
@@ -67,86 +65,52 @@ const Experience = () => {
           </div>
         </div>
 
-        {/* Timeline Cards */}
-        <div className="space-y-8 relative">
-          {/* Vertical decorative line for desktop */}
-          <div className="hidden md:block absolute left-8 top-4 bottom-4 w-0.5 bg-blue-100"></div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-8"
+        <div
+          id="panel-experience"
+          role="tabpanel"
+          aria-labelledby={activeTab === "work" ? "tab-work" : "tab-org"}
+          className="divide-y divide-slate-200 dark:divide-slate-800"
+        >
+          {currentList.map((item) => (
+            <article
+              key={`${item.company}-${item.period}`}
+              className="py-8 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-6"
             >
-              {currentList.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.1 }}
-                  className="relative md:pl-20"
-                >
-                  {/* Timeline Node Icon */}
-                  <div className="hidden md:flex absolute left-5 top-7 -translate-x-1/2 w-7 h-7 rounded-full bg-white border-2 border-blue-600 items-center justify-center text-blue-600 font-bold text-xs shadow-md">
-                    {index + 1}
-                  </div>
+              <div className="lg:col-span-4 space-y-1.5">
+                <p className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400">
+                  {item.period}
+                </p>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug">
+                  {item.role}
+                </h3>
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  {item.company}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {item.location} · {item.type}
+                </p>
+              </div>
 
-                  {/* Card Content */}
-                  <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm glass-card-hover">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                            {item.role}
-                          </h3>
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${item.badgeColor}`}>
-                            {item.type}
-                          </span>
-                        </div>
-                        <p className="text-blue-600 font-bold text-sm">
-                          {item.company}
-                          <span className="text-slate-500 font-normal"> • {item.location}</span>
-                        </p>
-                      </div>
+              <div className="lg:col-span-8 bg-white dark:bg-[#111827] rounded-xl p-6 border border-slate-200 dark:border-slate-800">
+                <ul className="space-y-2.5 text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-5 list-disc pl-5 marker:text-blue-700 dark:marker:text-blue-400">
+                  {item.highlights.map((point, hIdx) => (
+                    <li key={hIdx}>{point}</li>
+                  ))}
+                </ul>
 
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono font-semibold text-slate-700 self-start sm:self-center">
-                        <svg className="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        {item.period}
-                      </div>
-                    </div>
-
-                    {/* Highlights list */}
-                    <ul className="space-y-2.5 text-slate-700 text-xs sm:text-sm leading-relaxed mb-6">
-                      {item.highlights.map((point, hIdx) => (
-                        <li key={hIdx} className="flex items-start gap-2.5">
-                          <span className="text-blue-600 mt-1 flex-shrink-0 font-bold">▹</span>
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Tech & Skill Tags */}
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {item.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                  {item.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-mono font-medium"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

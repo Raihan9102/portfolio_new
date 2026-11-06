@@ -1,10 +1,11 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import { useTheme } from "../context/ThemeContext";
 
 const Navbar = ({ activeSection }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
 
   const navItems = [
     { id: "home", label: t.nav.home },
@@ -16,103 +17,145 @@ const Navbar = ({ activeSection }) => {
     { id: "contact", label: t.nav.contact },
   ];
 
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const yOffset = -80;
-      const y =
-        element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-      setIsMobileMenuOpen(false);
-    }
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
+
+  const handleNavClick = () => {
+    setIsMobileMenuOpen(false);
   };
 
   return (
-    <motion.nav
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 py-4"
-    >
-      <div className="max-w-7xl mx-auto bg-white rounded-2xl px-5 sm:px-7 py-3.5 border border-slate-200 shadow-sm">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <motion.div
-            whileHover={{ scale: 1.03 }}
-            className="flex items-center gap-3 cursor-pointer group"
-            onClick={() => scrollToSection("home")}
+    <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+      <nav
+        aria-label="Primary"
+        className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <a
+            href="#home"
+            onClick={handleNavClick}
+            className="inline-flex items-center gap-3 min-h-[44px] pr-2 rounded-lg group"
           >
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-md shadow-blue-600/30 group-hover:bg-blue-700 transition-all">
+            <span className="w-9 h-9 rounded-lg bg-blue-700 dark:bg-blue-600 flex items-center justify-center font-mono text-sm font-bold text-white group-hover:bg-blue-800 dark:group-hover:bg-blue-500 transition-colors">
               RT
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base font-bold text-slate-900 tracking-wide">
+            </span>
+            <span className="flex flex-col text-left">
+              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-tight">
                 Raihan Thaffan
               </span>
-              <span className="text-[11px] font-mono text-blue-600 font-semibold tracking-wider">
-                {t.nav.portfolio}
+              <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-tight">
+                {t.nav.roleTag}
               </span>
-            </div>
-          </motion.div>
+            </span>
+          </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
+          <div className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`relative px-3.5 py-1.5 text-sm font-semibold transition-all rounded-lg ${isActive
-                      ? "text-blue-700 bg-blue-50 border border-blue-200"
-                      : "text-slate-600 hover:text-blue-600 hover:bg-slate-50"
-                    }`}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`inline-flex items-center min-h-[44px] px-3.5 text-sm font-semibold rounded-lg transition-colors ${
+                    isActive
+                      ? "text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950 border border-blue-300 dark:border-blue-800"
+                      : "text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                  }`}
                 >
                   {item.label}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeSectionGlow"
-                      className="absolute inset-0 rounded-lg bg-blue-50/50 pointer-events-none"
-                    />
-                  )}
-                </button>
+                </a>
               );
             })}
           </div>
 
-          {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Language Toggle */}
-            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1">
+          <div className="hidden sm:flex items-center gap-2">
+            <div
+              role="group"
+              aria-label={t.nav.langLabel}
+              className="inline-flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-0.5"
+            >
               <button
+                type="button"
                 onClick={() => setLang("en")}
-                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${lang === "en"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                    : "text-slate-500 hover:text-slate-700"
-                  }`}
+                aria-pressed={lang === "en"}
+                className={`min-w-[44px] min-h-[40px] px-2.5 text-xs font-mono font-bold rounded-md transition-colors ${
+                  lang === "en"
+                    ? "bg-blue-700 dark:bg-blue-600 text-white"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+                }`}
               >
                 EN
               </button>
               <button
+                type="button"
                 onClick={() => setLang("id")}
-                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${lang === "id"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                    : "text-slate-500 hover:text-slate-700"
-                  }`}
+                aria-pressed={lang === "id"}
+                className={`min-w-[44px] min-h-[40px] px-2.5 text-xs font-mono font-bold rounded-md transition-colors ${
+                  lang === "id"
+                    ? "bg-blue-700 dark:bg-blue-600 text-white"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+                }`}
               >
                 ID
               </button>
             </div>
 
-            <motion.a
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t.nav.themeLight : t.nav.themeDark}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-600 dark:hover:border-blue-400 active:scale-[0.98] transition-all"
+            >
+              {theme === "dark" ? (
+                <svg
+                  aria-hidden="true"
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.02 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                  />
+                </svg>
+              )}
+            </button>
+
+            <a
               href="/cv/Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
               download="Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-600/25 transition-all flex items-center gap-2"
+              className="hidden md:inline-flex items-center gap-2 min-h-[44px] px-4 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 active:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors"
             >
               <svg
-                className="w-3.5 h-3.5"
+                aria-hidden="true"
+                className="w-4 h-4"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -124,100 +167,172 @@ const Navbar = ({ activeSection }) => {
                   d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              {t.nav.resume}
-            </motion.a>
+              <span>{t.nav.resume}</span>
+            </a>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-700 hover:text-blue-600 bg-slate-50 border border-slate-200 rounded-lg"
-            aria-label="Toggle menu"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div className="flex items-center gap-2 xl:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t.nav.themeLight : t.nav.themeDark}
+              className="sm:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
             >
-              {isMobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
+              {theme === "dark" ? (
+                <svg
+                  aria-hidden="true"
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.02 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z"
+                  />
+                </svg>
               ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
+                <svg
+                  aria-hidden="true"
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                  />
+                </svg>
               )}
-            </svg>
-          </button>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation-panel"
+              className="min-h-[44px] px-3 inline-flex items-center gap-2 text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 border border-slate-400 dark:border-slate-600 rounded-lg text-xs font-bold hover:border-blue-600 dark:hover:border-blue-400 transition-colors"
+            >
+              <svg
+                aria-hidden="true"
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                {isMobileMenuOpen ? (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                ) : (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                )}
+              </svg>
+              <span>{isMobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}</span>
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden mt-4 pt-3 border-t border-slate-200 space-y-1.5 overflow-hidden"
-            >
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${activeSection === item.id
-                      ? "bg-blue-50 text-blue-700 border border-blue-200"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+        {isMobileMenuOpen && (
+          <div
+            id="mobile-navigation-panel"
+            className="xl:hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 pb-2"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={handleNavClick}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`flex items-center min-h-[44px] px-4 rounded-lg text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800"
+                        : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-              {/* Mobile Language Toggle */}
-              <div className="flex items-center gap-2 px-4 py-2">
-                <span className="text-xs text-slate-500 font-semibold">
-                  Language:
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div
+                role="group"
+                aria-label={t.nav.langLabel}
+                className="inline-flex items-center gap-1.5"
+              >
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold mr-1">
+                  {t.nav.langLabel}:
                 </span>
                 <button
+                  type="button"
                   onClick={() => setLang("en")}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${lang === "en"
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-100 text-slate-500"
-                    }`}
+                  aria-pressed={lang === "en"}
+                  className={`min-w-[44px] min-h-[44px] px-3 text-xs font-mono font-bold rounded-lg border transition-colors ${
+                    lang === "en"
+                      ? "bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-400 dark:border-slate-600"
+                  }`}
                 >
                   EN
                 </button>
                 <button
+                  type="button"
                   onClick={() => setLang("id")}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${lang === "id"
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-100 text-slate-500"
-                    }`}
+                  aria-pressed={lang === "id"}
+                  className={`min-w-[44px] min-h-[44px] px-3 text-xs font-mono font-bold rounded-lg border transition-colors ${
+                    lang === "id"
+                      ? "bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-400 dark:border-slate-600"
+                  }`}
                 >
                   ID
                 </button>
               </div>
-              <div className="pt-2">
-                <a
-                  href="/cv/Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
-                  download="Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
-                  className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow"
+
+              <a
+                href="/cv/Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
+                download="Muhammad_Raihan_Thaffan_Hidayat_CV.pdf"
+                className="flex-1 sm:flex-initial min-h-[44px] px-5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  📄 {t.nav.resume}
-                </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.nav>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                <span>{t.nav.resume}</span>
+              </a>
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
   );
 };
 
